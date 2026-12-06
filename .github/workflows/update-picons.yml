@@ -15,6 +15,12 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  SET_TITLE: 220x132 GioppyGio Grounge Gold all satellites
+  SET_SIZE: 220x132
+  SET_LOGO_AREA: ''
+  SET_TYPE: ''
+  SET_BACKGROUND: ''
+  SET_SOURCE: GioppyGio Grounge Gold https://gioppygio.it/grounge-gold.html
   # The server sometimes presents a wrong certificate to a runner, so retry on any error.
   CURL_RETRY: --retry 5 --retry-delay 20 --retry-all-errors
 
@@ -94,6 +100,26 @@ jobs:
             | grep -E '^[0-9A-Fa-f]+(_[0-9A-Fa-f]+){9}$' | sort | sed 's/.*/&=&/' > info/srefs.map || true
           echo "${{ steps.check.outputs.version }}" > info/source.version
           echo "$(wc -l < info/files.md5) md5 entries, $(wc -l < info/srefs.map) sref entries"
+
+      - name: Write set info
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          sample=prosieben.png
+          [ -f "pages/$sample" ] || sample=""
+          jq -n \
+            --arg id "${GITHUB_REPOSITORY#*/}" \
+            --arg title "$SET_TITLE" \
+            --arg size "$SET_SIZE" \
+            --arg logoArea "$SET_LOGO_AREA" \
+            --arg type "$SET_TYPE" \
+            --arg background "$SET_BACKGROUND" \
+            --arg sample "$sample" \
+            --argjson files "$(find pages -maxdepth 1 -name '*.png' | wc -l)" \
+            --arg updated "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg source "$SET_SOURCE" \
+            '{id: $id, title: $title, size: $size, logoArea: $logoArea, type: $type, background: $background, sample: $sample, files: $files, updated: $updated, source: $source, status: "active"} | with_entries(select(.value != ""))' \
+            > pages/info/set.json
+          cat pages/info/set.json
 
       - name: Deploy to GitHub Pages
         if: steps.check.outputs.changed == 'true'

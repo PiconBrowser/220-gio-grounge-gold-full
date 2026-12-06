@@ -21,6 +21,7 @@ The PNG files and index files are published to GitHub Pages (no git history for 
 | `/<logoname>.png` | Channel logo PNG (channel name or service reference) |
 | `/info/files.md5` | MD5 checksums of all PNGs |
 | `/info/files.map` | Empty, the logos already carry their final names |
+| `/info/set.json` | Set description (id, title, size, style, sample picon, file count, update time, source) |
 | `/info/srefs.map` | Service reference → logo name, for all PNGs named after a service reference |
 | `/info/sources.txt` | Source zips with their ETag of the last published run |
 | `/info/source.version` | MD5 of `sources.txt`, used to detect changes |
